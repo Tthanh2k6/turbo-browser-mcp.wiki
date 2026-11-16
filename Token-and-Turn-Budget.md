@@ -2,13 +2,13 @@
 
 ## Where the cost comes from
 
-- Tool schema. The definitions of all listed tools are sent to the model on every turn. The README measures turbo-browser-mcp's 11 tools at 3,170 tokens (compact schema, `o200k_base`).
+- Tool schema. The definitions of all listed tools are sent to the model on every turn. `npm run benchmark` prints the size of the 11-tool schema.
 - History replay. A chat agent re-reads every earlier tool result on each turn. A result returned on turn 1 of a 10-turn task is read 10 times.
 - Model round trips. Each call saved is also one model turn, which in most agent loops takes longer than the browser work.
 
 ## How to keep it low
 
-1. List fewer tools. `--tools core` (or `TURBO_BROWSER_TOOLS=core`) lists only `tabs_batch`, `inspect_compact`, `smart_fill_form`, `act_fast`, `batch_actions` and `extract_clean_text`. Calls to the other tools are refused. The README measures the core set at 2,030 compact tokens.
+1. List fewer tools. `--tools core` (or `TURBO_BROWSER_TOOLS=core`) lists only `tabs_batch`, `inspect_compact`, `smart_fill_form`, `act_fast`, `batch_actions` and `extract_clean_text`. Calls to the other tools are refused. `npm run benchmark` prints the core set's size too.
 2. Use `onlyChanged: true` on `inspect_compact` after the first snapshot.
 3. Set `maxChars` on `inspect_compact`, `extract_clean_text` and `extract` steps, so one large page cannot fill the context.
 4. To read a page, use `extract_clean_text` or an `extract` step, not a snapshot. Snapshots list interactive elements, extraction returns text.
@@ -19,7 +19,7 @@
 
 ## Numbers
 
-The measurements are in the README and in the benchmark files:
+Measurements and their limits:
 
 - [README, Benchmarks section](https://github.com/Tthanh2k6/turbo-browser-mcp/blob/main/README.md#benchmarks)
 - [benchmarks/E2E_COMPARISON.md](https://github.com/Tthanh2k6/turbo-browser-mcp/blob/main/benchmarks/E2E_COMPARISON.md)

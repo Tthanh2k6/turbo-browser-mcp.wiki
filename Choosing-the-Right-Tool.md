@@ -1,6 +1,6 @@
 # Choosing the Right Tool
 
-The server has 11 tools. Most tasks need one of these five.
+The server has 11 tools. Most tasks need one of the tools below.
 
 | Task | Tool |
 | --- | --- |

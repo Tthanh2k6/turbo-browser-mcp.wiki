@@ -1,6 +1,6 @@
 # Benchmarks
 
-There are four benchmarks in the repository. The numbers are in the files linked below, not here, so they stay in one place.
+The repository has three benchmarks. The numbers are in the files linked below, not here, so they stay in one place.
 
 ## Per-tool benchmark
 
