@@ -5,14 +5,14 @@ The server has 11 tools. Most tasks need one of the tools below.
 | Task | Tool |
 | --- | --- |
 | Fill many fields, select options, attach a file from disk | `smart_fill_form` |
-| Several steps in a row, or several pages to read | `batch_actions` with `navigate` and `extract` steps |
+| Several steps in a row, multi-page reading, or scrolling a virtualized feed | `batch_actions` (`navigate`, `extract`, `collect`) |
 | See what changed after an action | `inspect_compact` with `onlyChanged: true` |
-| One click, key press, scroll or similar | `act_fast` |
+| One click, key press, scroll or wait | `act_fast` |
 | Read an article or page as text | `extract_clean_text`, or an `extract` step in `batch_actions` |
 | Open, switch or close several tabs | `tabs_batch` |
 | Let a person pass a login or bot check | `wait_for_human` |
 
-The other tools are `evaluate_js`, `page_diagnostics`, `capture_page` and `network_session`.
+The other tools are `evaluate_js` (supports `savePath` so large return values go to disk instead of the transcript), `page_diagnostics`, `capture_page` and `network_session`.
 
 ## Many fields: smart_fill_form
 
@@ -35,7 +35,7 @@ The other tools are `evaluate_js`, `page_diagnostics`, `capture_page` and `netwo
 
 File paths go straight to Playwright, so the file never enters the model's context.
 
-## Several pages: batch_actions
+## Several pages or virtualized lists: batch_actions
 
 ```json
 {
@@ -44,14 +44,14 @@ File paths go straight to Playwright, so the file never enters the model's conte
     "steps": [
       { "action": "navigate", "url": "https://example.com/catalog?page=2" },
       { "action": "extract", "format": "text", "selector": "main", "maxChars": 3000 },
-      { "action": "navigate", "url": "https://example.com/catalog?page=3" },
-      { "action": "extract", "format": "markdown", "selector": "main", "maxChars": 3000 }
+      { "action": "navigate", "url": "https://example.com/feed" },
+      { "action": "collect", "selector": ".feed-row", "scrolls": 6, "maxItems": 100 }
     ]
   }
 }
 ```
 
-`navigate` uses GET in the same tab and waits for `domcontentloaded`.
+`navigate` uses GET in the same tab and waits for `domcontentloaded`. `collect` scrolls, reads matching elements on each pass and removes duplicates when virtualized lists recycle DOM nodes.
 
 ## Read only changes: inspect_compact
 
@@ -66,11 +66,11 @@ File paths go straight to Playwright, so the file never enters the model's conte
 }
 ```
 
-Take one full snapshot first. After that, `onlyChanged` returns only elements added or changed since the last one.
+Take one full snapshot first. After that, `onlyChanged` returns only elements added or changed since the last one. Pass `boxes: true` when you also need `[box=x,y,w,h]` coordinates.
 
-## One click: act_fast
+## One click or wait: act_fast
 
-`act_fast` takes an `action` such as `click`, `fill`, `press` or `scroll`, and a target: a `ref` from the latest snapshot, a `selector`, visible `text`, a `label`, or `(x, y)`. Add `returnSnapshot: true` to get the page state in the same response instead of calling `inspect_compact` next.
+`act_fast` takes an `action` such as `click`, `fill`, `press`, `scroll` or `wait`, and a target: a `ref` from the latest snapshot, a `selector`, visible `text`, a `label`, or `(x, y)`. In `wait`, prefer `textNew` when waiting for text that was not already on the page before the action. Add `returnSnapshot: true` to get the page state in the same response instead of calling `inspect_compact` next.
 
 ## Tabs: tabs_batch
 

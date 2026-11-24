@@ -1,6 +1,6 @@
 # Submit Guard and Safety
 
-This page is a summary. The details are in the [README Safety section](https://github.com/Tthanh2k6/turbo-browser-mcp/blob/main/README.md#safety).
+This page is a summary. Full details and edge cases are in the [README Safety section](https://github.com/Tthanh2k6/turbo-browser-mcp/blob/main/README.md#safety).
 
 ## Guard layers
 
@@ -13,7 +13,7 @@ Every blocked result says which layer stopped it: `label`, `modal`, `network` or
 
 ## Confirming a submission: expect
 
-After an allowed submit, pass `expect` with `urlMatches`, `textMatches`, `selector` and `timeoutMs`. The result has `submitVerified` and `evidence`. If nothing matches in time, you get `submitVerified: false` and a reason.
+After an allowed submit, pass `expect` with `textNew`, `urlMatches`, `textMatches`, `selector` and `timeoutMs`. Prefer `textNew` over `textMatches` because `textMatches` also matches text that was already on the page before the click. The result has `submitVerified` and `evidence`. If nothing matches in time, you get `submitVerified: false` and a reason.
 
 ```json
 {
@@ -23,11 +23,21 @@ After an allowed submit, pass `expect` with `urlMatches`, `textMatches`, `select
       { "action": "click", "text": "Confirm" }
     ],
     "allowSubmit": true,
-    "expect": { "textMatches": "Receipt\\s*R-\\d+", "timeoutMs": 8000 },
+    "expect": { "textNew": "Receipt\\s*R-\\d+", "timeoutMs": 8000 },
     "submissionKey": "portal:2026-11-15:entry-1"
   }
 }
 ```
+
+## Navigation allowlist and host isolation
+
+- `--allow-hosts a.com,b.com` (or `TURBO_BROWSER_ALLOW_HOSTS`) and `--allow-origins` restrict where the browser may navigate, including link clicks and server redirects. Add `--allow-strict` (`TURBO_BROWSER_ALLOW_STRICT=1`) to also abort sub-resource and iframe requests to other hosts.
+- `TURBO_BROWSER_ISOLATE_HOSTS` opens matching hosts (such as `*.linkedin.com,accounts.example.com`) in fresh isolated browser contexts with separate cookies and storage, unless an explicit `isolatedContext` is passed.
+
+## Secrets and content boundaries
+
+- `--secrets <file>` (`TURBO_BROWSER_SECRETS_FILE`) loads `KEY=value` entries from a dotenv file. Passing `$secret:NAME` in `smart_fill_form`, `act_fast` or `batch_actions` injects the value at typing time and redacts it from tool results, errors and `savePath` files.
+- `--content-boundaries` (`TURBO_BROWSER_CONTENT_BOUNDARIES=1`) wraps page-sourced text in per-process `<<page:nonce>> ... <</page:nonce>>` markers so prompt-shaped text on a web page stays clearly marked as untrusted data.
 
 ## Path confinement
 
@@ -39,4 +49,4 @@ The server does not hide that the browser is automated. For a site with a bot ch
 
 ## Limits
 
-The network guard watches only a short window after each action. It does not inspect WebSocket messages, service-worker requests or cross-site `fetch` POSTs. The ledger is written only when the call returns. See "Limits" under commit checks and "Known limits" in the README.
+The network guard watches only a short window after each action. It does not inspect WebSocket messages, service-worker requests or cross-site `fetch` POSTs. Screenshot images are not redacted by `--secrets`. The ledger is written only when the call returns. See "Limits" under commit checks and "Known limits" in the README.

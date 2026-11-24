@@ -1,6 +1,6 @@
 # Benchmarks
 
-The repository has three benchmarks. The numbers are in the files linked below, not here, so they stay in one place.
+The repository has three benchmarks. The numbers live in the files linked below so they stay in one place.
 
 ## Per-tool benchmark
 
@@ -22,8 +22,9 @@ Results: [benchmarks/E2E_RESULTS.md](https://github.com/Tthanh2k6/turbo-browser-
 
 ## Summary and limits
 
-- All 12 stage-one trials (4 stacks, 3 tasks) succeeded, with one trial per cell and one host agent and model. That is not enough to rank the stacks.
+- All 12 stage-one trials (4 stacks, 3 tasks) succeeded on 16 Nov 2026, with one trial per cell and one host agent and model (Claude Code with Claude Sonnet 5.5). That sample is too small to rank the stacks.
+- A follow-up run on `0.7.2` (20 Nov 2026, same harness and `sonnet` model with `BENCH_TRANSCRIPT=1`) passed all 3 tasks in 23 turns, 20 tool calls, 575,409 total tokens, $0.223 and 76.5 s (down from 42 turns and $0.395 on `0.6.1`). The other three stacks were not re-run in that pass.
 - The ten-trial randomized protocol in the plan has not been run.
-- Two stacks ran headless and two ran in a visible Chrome, so the times are not like for like. The token totals include cached context, which grows with the number of turns.
+- Two stacks ran headless and two ran in a visible Chrome, so the wall times are not like for like. The token totals include cached context, which grows with the number of turns.
 
 To run the agent benchmark yourself, see [benchmarks/e2e-agent/README.md](https://github.com/Tthanh2k6/turbo-browser-mcp/blob/main/benchmarks/e2e-agent/README.md).

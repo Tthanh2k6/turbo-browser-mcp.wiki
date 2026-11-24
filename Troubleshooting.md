@@ -16,12 +16,12 @@ Or point the server at an existing browser with `--executable <path>`.
 
 When you enable `chrome://inspect/#remote-debugging` on the default `User Data` directory, Chrome asks for approval each time a new WebSocket client connects. That blocks unattended runs. The server has two ways around it:
 
-- Bridge. `--bridge` (or `npm run bridge`) starts a background daemon on `http://127.0.0.1:9224` that keeps one connection to Chrome open. You click Allow once, and later clients connect without another prompt. The port can be changed with `TURBO_BROWSER_BRIDGE_PORT`.
-- Dedicated profile. `--launch-chrome` (or `npm run launch-chrome`) starts Chrome with `--remote-debugging-port=9222` and its own profile at `~/.turbo-browser-mcp/chrome-profile`. The README says this shows no confirmation dialog, even on the first connection.
+- Bridge. `--bridge` (or `npm run bridge`) starts a background daemon on `http://127.0.0.1:9224` that keeps one connection to Chrome open. You click Allow once, and later clients connect without another prompt. Each bridge start writes a random token to `~/.turbo-browser-mcp/bridge-<port>.json` and rejects non-localhost `Host` headers and web-page `Origin` headers, so pages open in your browser cannot attach to the bridge. The port can be changed with `TURBO_BROWSER_BRIDGE_PORT`. A standalone package of this bridge for non-turbo clients is available at [cdp-share](https://github.com/Tthanh2k6/cdp-share).
+- Dedicated profile. `--launch-chrome` (or `npm run launch-chrome`) starts Chrome with `--remote-debugging-port=9222` and its own profile at `~/.turbo-browser-mcp/chrome-profile`. This port shows no confirmation dialog, even on the first connection.
 
-## Refs stop working after navigation
+## Refs stop working after navigation or list updates
 
-Refs such as `[e12]` come from the latest snapshot. After a navigation or a large page change they no longer match. Take a new snapshot with `inspect_compact`, or use `returnSnapshot: true` on the action. A missing ref in an error message lists the 3 nearest current refs.
+Refs such as `[e12]` come from the latest snapshot and carry an element fingerprint. After a navigation, a large page change, or a row swap in a virtualized list, stale refs fail fast instead of clicking the wrong element. Take a new snapshot with `inspect_compact`, or use `returnSnapshot: true` on the action. A missing ref in an error message lists the 3 nearest current refs.
 
 ## A submit button does nothing
 
