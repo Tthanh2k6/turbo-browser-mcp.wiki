@@ -81,11 +81,12 @@ Take one full snapshot first. After that, `onlyChanged` returns only elements ad
     "operations": [
       { "action": "open", "url": "https://example.com/app", "isolatedContext": "acct-a" },
       { "action": "open_many", "urls": ["https://example.com/docs", "https://example.com/pricing"], "concurrency": 4 }
-    ]
+    ],
+    "returnSnapshot": true
   }
 }
 ```
 
-`isolatedContext` gives a tab its own cookies and storage.
+`isolatedContext` gives a tab its own cookies and storage. Pass `returnSnapshot: true` (along with optional `snapshotMode`, `snapshotMaxChars`, and `snapshotQuery`) to inspect the active tab immediately on Turn 1 without a separate `inspect_compact` call.
 
 See also [[Token and Turn Budget]] and the [README tool table](https://github.com/Tthanh2k6/turbo-browser-mcp/blob/main/README.md#tools).
